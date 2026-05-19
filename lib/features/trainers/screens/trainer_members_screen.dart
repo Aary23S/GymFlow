@@ -89,15 +89,48 @@ class _TrainerMembersScreenState extends ConsumerState<TrainerMembersScreen> {
           title: const Text('Members', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           backgroundColor: Colors.white,
           elevation: 0,
-          bottom: TabBar(
-            indicatorColor: AppColors.primary,
-            labelColor: AppColors.primary,
-            unselectedLabelColor: Colors.grey[500],
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-            tabs: [
-              Tab(text: "$currentBranch Members (${branchMembers.length})"),
-              Tab(text: "Other Branches (${otherBranchMembers.length})"),
-            ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(120),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    children: [
+                      const Text('My Branch: ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      Expanded(
+                        child: DropdownButton<String>(
+                          value: currentBranch,
+                          isExpanded: true,
+                          underline: Container(),
+                          onChanged: (newBranch) {
+                            if (newBranch != null) {
+                              ref.read(authProvider.notifier).setBranchForTrainer(newBranch);
+                            }
+                          },
+                          items: <String>['Branch A', 'Branch B'].map((branch) {
+                            return DropdownMenuItem<String>(
+                              value: branch,
+                              child: Text(branch),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                TabBar(
+                  indicatorColor: AppColors.primary,
+                  labelColor: AppColors.primary,
+                  unselectedLabelColor: Colors.grey[500],
+                  labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  tabs: [
+                    Tab(text: "$currentBranch Members (${branchMembers.length})"),
+                    Tab(text: "Other Branches (${otherBranchMembers.length})"),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         body: TabBarView(

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 
 enum LoginMethod {
@@ -85,11 +86,54 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
+  static const String _branchKeyPrefix = 'trainer_branch_';
+  SharedPreferences? _prefs;
+
   AuthNotifier()
       : super(AuthState(
           selectedRole: UserRole.owner,
           isLoggedIn: false,
-        ));
+        )) {
+    _loadPersistedBranch();
+  }
+
+  Future<void> _loadPersistedBranch() async {
+    _prefs = await SharedPreferences.getInstance();
+    final user = state.user;
+    if (user != null && state.selectedRole == UserRole.trainer) {
+      final key = '$_branchKeyPrefix${user.id}';
+      final savedBranch = _prefs?.getString(key);
+      if (savedBranch != null) {
+        _updateUserBranch(savedBranch);
+      }
+    }
+  }
+
+  void _updateUserBranch(String branch) {
+    final currentUser = state.user;
+    if (currentUser != null) {
+      final updatedUser = UserModel(
+        id: currentUser.id,
+        name: currentUser.name,
+        email: currentUser.email,
+        role: currentUser.role,
+        gymName: currentUser.gymName,
+        currentBranch: branch,
+      );
+      state = state.copyWith(user: updatedUser);
+    }
+  }
+
+  Future<void> setBranchForTrainer(String branch) async {
+    _updateUserBranch(branch);
+
+    _prefs ??= await SharedPreferences.getInstance();
+    final user = state.user;
+    if (user != null) {
+      final key = '$_branchKeyPrefix${user.id}';
+      await _prefs?.setString(key, branch);
+    }
+  }
 
   void setRole(UserRole role) {
     state = state.copyWith(selectedRole: role);
@@ -116,6 +160,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         isLoggedIn: true,
         user: dummyUsers[state.selectedRole],
       );
+      if (state.selectedRole == UserRole.trainer) {
+        await _loadPersistedBranch();
+      }
       return true;
     } else {
       state = state.copyWith(isLoading: false);
@@ -131,6 +178,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       isLoggedIn: true,
       user: dummyUsers[state.selectedRole],
     );
+    if (state.selectedRole == UserRole.trainer) {
+      await _loadPersistedBranch();
+    }
   }
 
   void logout() {

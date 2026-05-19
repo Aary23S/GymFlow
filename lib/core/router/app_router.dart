@@ -15,6 +15,7 @@ import '../../features/attendance/screens/member_qr_screen.dart';
 import '../../features/attendance/screens/qr_scanner_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/payments/screens/member_payment_screen.dart';
+import '../../features/workout/screens/member_workout_creation_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 
 CustomTransitionPage<void> _fadeTransitionPage({
@@ -154,9 +155,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _fadeTransitionPage(state: state, child: const MainShell()),
       ),
       GoRoute(
-        path: '/member/workout',
+        path: '/member/workout/:memberId',
         name: 'member-workout',
-        pageBuilder: (context, state) => _fadeTransitionPage(state: state, child: const MainShell()),
+        pageBuilder: (context, state) {
+          final memberId = state.pathParameters['memberId']!;
+          final isOwnProfile = state.uri.queryParameters['isOwnProfile'] == 'true';
+          return _slideTransitionPage(
+            state: state,
+            child: MemberWorkoutCreationScreen(
+              memberId: memberId,
+              isOwnProfile: isOwnProfile,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/attendance/:memberId',

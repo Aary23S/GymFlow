@@ -694,7 +694,7 @@ class _WorkoutTab extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: () => context.push('/member/workout'),
+                onPressed: () => context.push('/member/workout/${member.id}?isOwnProfile=${isOwnProfile.toString()}'),
               ),
             ],
           ],
@@ -725,10 +725,16 @@ class _WorkoutTab extends ConsumerWidget {
                 label: const Text("Created by Member", style: TextStyle(fontSize: 11, color: Colors.blue, fontWeight: FontWeight.bold)),
                 backgroundColor: Colors.blue.withValues(alpha: 0.1),
                 side: BorderSide.none,
+              )
+            else
+              Chip(
+                label: const Text("Created by Trainer", style: TextStyle(fontSize: 11, color: Colors.purple, fontWeight: FontWeight.bold)),
+                backgroundColor: Colors.purple.withValues(alpha: 0.1),
+                side: BorderSide.none,
               ),
           ],
         ),
-        if (isOwnProfile) ...[
+        if (isOwnProfile || ref.watch(authProvider).role == UserRole.trainer) ...[
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerRight,
@@ -740,7 +746,7 @@ class _WorkoutTab extends ConsumerWidget {
                 side: const BorderSide(color: AppColors.primary),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              onPressed: () => context.push('/member/workout'),
+              onPressed: () => context.push('/member/workout/${member.id}?isOwnProfile=${isOwnProfile.toString()}'),
             ),
           ),
         ],
